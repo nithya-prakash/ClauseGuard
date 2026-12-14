@@ -1,6 +1,6 @@
 name: CI
 
-# Backend/frontend lint and tests, dependency audits and Docker builds.
+# Backend lint and tests, dependency audit and Docker build.
 # Integration tests need the Postgres/Qdrant/Redis service containers below.
 
 on:
@@ -111,34 +111,6 @@ jobs:
       - name: Pytest (integration - real Postgres/Qdrant/Redis, real trained models)
         run: pytest -m "integration and not external_flaky" -v
 
-  frontend:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: "npm"
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Lint
-        run: npx eslint . --ext .ts,.tsx
-
-      - name: Unit tests (Vitest + Testing Library, Milestone 16 Phase 16)
-        run: npm test
-
-      - name: Build (includes TypeScript type-check)
-        run: npm run build
-        env:
-          NEXT_PUBLIC_API_BASE_URL: http://localhost:8004
-
   security-checks:
     runs-on: ubuntu-latest
     steps:
@@ -155,22 +127,6 @@ jobs:
       - name: Audit Python dependencies
         run: pip-audit --skip-editable
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          cache: "npm"
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install frontend dependencies
-        working-directory: frontend
-        run: npm ci
-
-      - name: Audit frontend dependencies
-        working-directory: frontend
-        # Runtime dependencies only; remaining dev-tooling advisories (tailwind 3, eslint-config-next)
-        # need major upgrades and are not shipped in the build.
-        run: npm audit --omit=dev --audit-level=high
-
   docker-build:
     runs-on: ubuntu-latest
     steps:
@@ -178,9 +134,6 @@ jobs:
 
       - name: Build backend image
         run: docker build -f docker/backend.Dockerfile -t clauseguard-backend:ci .
-
-      - name: Build frontend image
-        run: docker build -f docker/frontend.Dockerfile -t clauseguard-frontend:ci .
 
       # Deliberately no push step: no container registry is configured for
       # this project. Building here proves the Dockerfiles are correct

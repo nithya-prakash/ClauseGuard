@@ -4,15 +4,13 @@
 
 Tools return real corpus passages with provenance (source, section, URL,
 retrieval timestamp) and never generate legal text. Search is BM25 over the
-corpus (no Qdrant / model download needed); cross-references are derived from
-the passage text (see services/graph/references.py). Every response carries the
+corpus (no Qdrant / model download needed). Every response carries the
 scope disclaimer: first-pass analysis support, not legal advice.
 """
 from functools import lru_cache
 
 from mcp.server.mcpserver import MCPServer
 
-from app.services.graph.references import extract_edges
 from app.services.retrieval import bm25
 from app.services.retrieval.corpus_loader import load_corpus, load_scope, passage_key
 
@@ -65,22 +63,6 @@ def get_passage(source: str, section: str) -> dict:
     return {
         "error": f"{source} {section} is not in the corpus (see get_scope).",
         "disclaimer": _disclaimer(),
-    }
-
-
-@mcp.tool()
-def related_passages(source: str, section: str) -> dict:
-    """Passages this one cites or is cited by (textual cross-references only)."""
-    corpus = load_corpus()
-    by_key = {passage_key(p): p for p in corpus}
-    key = f"{source}:{section}"
-    if key not in by_key:
-        return {"error": f"{source} {section} is not in the corpus.", "disclaimer": _disclaimer()}
-    edges = extract_edges(corpus)
-    return {
-        "disclaimer": _disclaimer(),
-        "cites": [_passage(by_key[b]) for a, b in edges if a == key],
-        "cited_by": [_passage(by_key[a]) for a, b in edges if b == key],
     }
 
 

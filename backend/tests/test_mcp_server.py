@@ -21,12 +21,6 @@ def test_get_passage_known_and_unknown():
     assert "error" in srv.get_passage("BGB", "§ 99999")
 
 
-def test_related_passages_uses_text_references():
-    out = srv.related_passages("BGB", "§ 307")
-    assert "§ 308" in {p["section"] for p in out["cites"]}
-    assert "§ 307" in {p["section"] for p in srv.related_passages("BGB", "§ 310")["cites"]}
-
-
 def test_stdio_protocol_lists_and_calls_tools():
     async def run():
         params = StdioServerParameters(
@@ -39,5 +33,5 @@ def test_stdio_protocol_lists_and_calls_tools():
             return tools, result
 
     tools, result = asyncio.run(run())
-    assert tools == {"get_scope", "search_legal_corpus", "get_passage", "related_passages"}
+    assert tools == {"get_scope", "search_legal_corpus", "get_passage"}
     assert not result.is_error and "§ 307" in str(result.content)
