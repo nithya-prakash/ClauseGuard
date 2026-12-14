@@ -1,2 +1,175 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>ClauseGuard</title></head><body></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClauseGuard</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1f2937; background: #f6f7f9; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 20px 60px; }
+  header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  h1 { font-size: 22px; margin: 0; }
+  a.back { color: #4b5563; text-decoration: none; cursor: pointer; font-size: 13px; }
+  .notice { background: #fffbeb; border: 1px solid #fcd34d; color: #78350f; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 22px; }
+  .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+  .drop { border: 2px dashed #cbd5e1; border-radius: 10px; padding: 34px; text-align: center; color: #64748b; cursor: pointer; background: #fff; }
+  .drop.over { border-color: #2563eb; background: #eff6ff; }
+  .drop b { color: #1d4ed8; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .docs div { padding: 8px 0; border-top: 1px solid #f1f5f9; cursor: pointer; }
+  .docs div:hover { color: #1d4ed8; }
+  .muted { color: #6b7280; font-size: 12px; }
+  .bar { height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin: 10px 0 4px; }
+  .bar i { display: block; height: 100%; background: #2563eb; transition: width .3s; }
+  .stats { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .stat { flex: 1; min-width: 110px; background: #fff; border: 1px solid #e5e7eb; border-radius: 10px; padding: 10px 14px; }
+  .stat b { display: block; font-size: 20px; }
+  .tabs button { border: 1px solid #d1d5db; background: #fff; padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; }
+  .tabs button.on { background: #1f2937; color: #fff; border-color: #1f2937; }
+  .pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 10px; margin-left: 4px; letter-spacing: .02em; }
+  .type { background: #e0e7ff; color: #3730a3; }
+  .LOW { background: #dcfce7; color: #166534; } .MEDIUM { background: #fef3c7; color: #92400e; } .HIGH { background: #fee2e2; color: #991b1b; }
+  .INSUFFICIENT_EVIDENCE { background: #f1f5f9; color: #475569; } .ERROR { background: #fee2e2; color: #991b1b; }
+  .clause-text { background: #f8fafc; border-radius: 6px; padding: 10px 12px; font-size: 13px; white-space: pre-wrap; margin: 10px 0; }
+  .gate { border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 12px; font-size: 13px; color: #475569; }
+  .finding { border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+  .label { font-size: 10px; font-weight: 700; color: #6b7280; text-transform: uppercase; letter-spacing: .05em; margin-top: 6px; }
+  .ok { background: #dcfce7; color: #166534; } .bad { background: #fee2e2; color: #991b1b; } .ai { background: #ede9fe; color: #5b21b6; margin-left: 0; }
+  blockquote { margin: 2px 0 0; font-style: italic; color: #374151; font-size: 13px; }
+  .problem { color: #b91c1c; font-size: 12px; margin-top: 4px; }
+  details { margin-top: 10px; font-size: 13px; } summary { cursor: pointer; color: #4b5563; }
+  .review { display: flex; gap: 8px; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid #f1f5f9; flex-wrap: wrap; }
+  .review input { flex: 1; min-width: 160px; padding: 6px 9px; border: 1px solid #d1d5db; border-radius: 6px; font: inherit; }
+  .review button { padding: 6px 12px; border-radius: 6px; border: 1px solid; background: #fff; cursor: pointer; font-weight: 600; font-size: 13px; }
+  .CONFIRM { color: #166534; border-color: #86efac !important; } .DISMISS { color: #475569; border-color: #cbd5e1 !important; } .ESCALATE { color: #991b1b; border-color: #fca5a5 !important; }
+  .decided { font-size: 13px; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>ClauseGuard</h1><a class="back hidden" id="back">← Analyze another document</a></header>
+  <div class="notice"><b>ClauseGuard gives an AI-assisted first-pass screening and is not legal advice.</b>
+    It does not decide whether a contract is valid. Covered law: 11 BGB sections and 4 DSGVO articles.</div>
+
+  <section id="start">
+    <label class="drop" id="drop"><input type="file" id="file" accept=".pdf,.docx" hidden>
+      <b>Choose a contract</b> or drop it here<br><span class="muted">German PDF or DOCX, up to 20 MB</span></label>
+    <div class="card docs" id="docs" style="margin-top:14px"></div>
+  </section>
+
+  <section id="progress" class="card hidden">
+    <div class="row"><b id="pname"></b><span class="muted" id="pcount"></span></div>
+    <div class="bar"><i id="pbar" style="width:0"></i></div>
+    <div class="muted">Each clause: classify → retrieve BGB/DSGVO passages → evidence gate → LLM → citation check</div>
+  </section>
+
+  <section id="result" class="hidden">
+    <div class="stats" id="stats"></div>
+    <div class="row" style="margin-bottom:12px"><b id="rname"></b>
+      <span class="tabs"><button id="t-review" class="on">Needs review</button> <button id="t-all">All clauses</button></span></div>
+    <div id="clauses"></div>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const show = (name) => ["start", "progress", "result"].forEach((s) => $(s).classList.toggle("hidden", s !== name));
+let doc = null, onlyReview = true, timer = null;
+
+async function listDocs() {
+  const docs = await (await fetch("/documents")).json();
+  $("docs").innerHTML = docs.length
+    ? "<b>Earlier documents</b>" + docs.map((d) => `<div data-id="${d.id}" class="row"><span>${esc(d.filename)}</span><span class="muted">${d.status}</span></div>`).join("")
+    : '<span class="muted">No documents yet.</span>';
+  $("docs").querySelectorAll("[data-id]").forEach((el) => (el.onclick = () => open_(el.dataset.id)));
+}
+
+async function upload(file) {
+  const form = new FormData();
+  form.append("file", file);
+  const r = await fetch("/documents", { method: "POST", body: form });
+  const body = await r.json();
+  if (!r.ok) return alert(body.detail);
+  open_(body.id);
+}
+
+async function open_(id) {
+  clearTimeout(timer);
+  doc = await (await fetch(`/documents/${id}`)).json();
+  $("back").classList.remove("hidden");
+  if (doc.status === "analyzing") {
+    show("progress");
+    $("pname").textContent = doc.filename;
+    $("pcount").textContent = `clause ${Math.min(doc.clauses_done + 1, doc.clauses_total)} of ${doc.clauses_total}`;
+    $("pbar").style.width = `${(100 * doc.clauses_done) / doc.clauses_total}%`;
+    timer = setTimeout(() => open_(id), 700);
+  } else if (doc.status === "failed") {
+    alert(doc.error);
+  } else render();
+}
+
+function render() {
+  show("result");
+  const all = doc.result.clauses;
+  const assessedFirst = (c) => (c.assessment.status === "INSUFFICIENT_EVIDENCE" ? 1 : 0);
+  const flagged = all.filter((c) => c.review_reasons.length).sort((x, y) => assessedFirst(x) - assessedFirst(y));
+  const count = (f) => all.filter(f).length;
+  $("rname").textContent = doc.filename;
+  $("stats").innerHTML = [
+    ["Clauses", all.length], ["HIGH / MEDIUM", count((c) => ["HIGH", "MEDIUM"].includes(c.assessment.risk_level))],
+    ["Not covered by the corpus", count((c) => c.assessment.status === "INSUFFICIENT_EVIDENCE")],
+    ["Need review", flagged.length], ["Reviewed", Object.keys(doc.decisions).length],
+  ].map(([k, v]) => `<div class="stat"><b>${v}</b><span class="muted">${k}</span></div>`).join("");
+  $("t-review").classList.toggle("on", onlyReview);
+  $("t-all").classList.toggle("on", !onlyReview);
+  $("clauses").innerHTML = (onlyReview ? flagged : all).map(card).join("");
+  document.querySelectorAll("[data-decision]").forEach((b) => (b.onclick = () => decide(b.dataset.clause, b.dataset.decision)));
+}
+
+function card(c) {
+  const a = c.assessment, id = c.clause.clause_id, decision = doc.decisions[id];
+  const badge = a.status === "ASSESSED" ? a.risk_level : a.status;
+  const findings = a.findings.map((f) => `<div class="finding">
+      <div class="row"><span class="pill ai">AI FINDING</span><span class="pill ${f.citation_verified ? "ok" : "bad"}">${f.citation_verified ? "CITATION VERIFIED" : "CITATION UNVERIFIED"}</span></div>
+      <div style="margin-top:6px">${esc(f.claim)}</div>
+      <div class="label">Legal source</div><div>${esc(f.citation)}</div>
+      <div class="label">Evidence</div><blockquote>“${esc(f.evidence)}”</blockquote>
+      ${f.citation_problem ? `<div class="problem">${esc(f.citation_problem)}</div>` : ""}</div>`).join("");
+  const body = a.status === "ASSESSED"
+    ? `<div>${esc(a.explanation)} <span class="muted">Model confidence: ${a.confidence}.</span></div>${findings}`
+    : `<div class="gate"><b>${a.status === "ERROR" ? "Analysis failed." : "Not enough legal evidence."}</b> ${esc(a.explanation)}</div>`;
+  const passages = a.evidence.length ? `<details><summary>Retrieved passages (${a.evidence.length})</summary>${a.evidence.map((p) =>
+    `<div style="margin-top:6px"><b>${esc(p.section)} ${esc(p.source)}</b> ${esc(p.title)} <span class="muted">reranker score ${p.score}</span></div>`).join("")}</details>` : "";
+  const review = !c.review_reasons.length ? "" : decision
+    ? `<div class="review decided">Reviewed: <span class="pill ${decision.decision}" style="border:1px solid">${decision.decision}</span> ${esc(decision.note)}</div>`
+    : `<div class="review"><span class="muted">Flagged: ${c.review_reasons.join(", ").replaceAll("_", " ")}</span>
+         <input id="note-${id}" placeholder="Note for the record (optional)">
+         ${["CONFIRM", "DISMISS", "ESCALATE"].map((d) => `<button class="${d}" data-clause="${id}" data-decision="${d}">${d[0] + d.slice(1).toLowerCase()}</button>`).join("")}</div>`;
+  return `<div class="card"><div class="row"><b>${esc(c.clause.section ?? "")} ${c.clause.heading ? "— " + esc(c.clause.heading) : ""}</b>
+      <span><span class="pill type">${c.classification.clause_type}</span><span class="pill ${badge}">${badge.replaceAll("_", " ")}</span></span></div>
+    <div class="clause-text">${esc(c.clause.text)}</div>${body}${passages}${review}</div>`;
+}
+
+async function decide(clause, decision) {
+  const note = $(`note-${clause}`).value || null;
+  const r = await fetch(`/documents/${doc.id}/clauses/${clause}/review`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ decision, note }),
+  });
+  if (!r.ok) return alert((await r.json()).detail);
+  doc.decisions[clause] = await r.json();
+  render();
+}
+
+$("file").onchange = (e) => e.target.files[0] && upload(e.target.files[0]);
+$("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("over"); };
+$("drop").ondragleave = () => $("drop").classList.remove("over");
+$("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("over"); e.dataTransfer.files[0] && upload(e.dataTransfer.files[0]); };
+$("t-review").onclick = () => { onlyReview = true; render(); };
+$("t-all").onclick = () => { onlyReview = false; render(); };
+$("back").onclick = () => { clearTimeout(timer); $("back").classList.add("hidden"); show("start"); listDocs(); };
+listDocs();
+</script>
+</body>
+</html>
