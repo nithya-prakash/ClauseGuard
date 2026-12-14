@@ -14,7 +14,7 @@ from openai import OpenAI
 from pydantic import ValidationError
 
 from app.config import get_settings
-from app.retrieval import corpus, evidence_is_sufficient, search
+from app.retrieval import corpus, evidence_is_sufficient, reranker, search
 from app.schemas import Assessment, CheckedFinding, Finding, LLMAssessment, Passage
 
 SYSTEM_PROMPT = """You are ClauseGuard, a first-pass risk screener for German contract clauses. \
@@ -42,10 +42,28 @@ Answer with one JSON object and nothing else:
    "evidence": "a word-for-word quote from the cited passage"}]}"""
 
 
+PASSAGES_FOR_LLM = 3
+EXCERPTS_PER_PASSAGE = 2
+MAX_EXCERPT_CHARS = 700
+
+
+def excerpts(clause_text: str, passage: Passage) -> list[str]:
+    """The paragraphs or numbered rules of a statute that best match the clause, in their original order.
+    Whole statutes run to 8,800 characters; the free Groq tier allows 8,000 tokens a minute."""
+    pieces = [p.strip() for p in re.split(r"\n\n|(?=\s\d{1,2}\.\s?\()", passage.text) if p.strip()]
+    pieces = [p[:MAX_EXCERPT_CHARS] for p in pieces]
+    if len(pieces) <= EXCERPTS_PER_PASSAGE:
+        return pieces
+    scores = reranker().predict([(clause_text, piece) for piece in pieces])
+    best = sorted(range(len(pieces)), key=lambda i: scores[i], reverse=True)[:EXCERPTS_PER_PASSAGE]
+    return [pieces[i] for i in sorted(best)]
+
+
 def build_prompt(clause_text: str, clause_type: str, evidence: list[Passage]) -> str:
     boundary = secrets.token_hex(8)
     passages = "\n\n".join(
-        f"[{i}] {p.section} {p.source} - {p.title} ({p.source_url})\n{p.text}"
+        f"[{i}] {p.section} {p.source} - {p.title} ({p.source_url})\n"
+        + " [...] ".join(excerpts(clause_text, p))
         for i, p in enumerate(evidence, start=1)
     )
     return f"""Screen this contract clause using only the legal evidence. This is not legal advice.
@@ -133,7 +151,8 @@ def assess(clause_text: str, clause_type: str) -> Assessment:
             explanation="No passage in the legal corpus is relevant enough, so the LLM was not asked. "
             "This says nothing about whether the clause is fine.",
         )
-    raw = ask_llm(build_prompt(clause_text, clause_type, evidence))
+    shown = evidence[:PASSAGES_FOR_LLM]
+    raw = ask_llm(build_prompt(clause_text, clause_type, shown))
     try:
         result = LLMAssessment.model_validate_json(raw)
     except ValidationError as exc:
@@ -144,7 +163,7 @@ def assess(clause_text: str, clause_type: str) -> Assessment:
         )
     findings = []
     for f in result.findings:
-        problem = check_citation(f, evidence)
+        problem = check_citation(f, shown)
         findings.append(
             CheckedFinding(**f.model_dump(), citation_verified=problem is None, citation_problem=problem)
         )
