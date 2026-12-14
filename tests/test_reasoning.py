@@ -37,6 +37,7 @@ def test_a_quote_may_skip_words_with_an_ellipsis_but_not_reorder_them():
     elided = " ".join(words[:4]) + " … " + " ".join(words[-4:])
     swapped = " ".join(words[-4:]) + " ... " + " ".join(words[:4])
     assert check_citation(finding(evidence=elided), [passage("§ 307")]) is None
+    assert check_citation(finding(evidence=f"„{elided}“"), [passage("§ 307")]) is None
     assert check_citation(finding(evidence=swapped), [passage("§ 307")]) is not None
 
 

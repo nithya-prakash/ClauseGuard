@@ -92,9 +92,10 @@ def quote_is_supported(quote: str, passage_text: str) -> bool:
     """Every piece of the quote between "..." must appear word for word, in order."""
 
     def normalize(text: str) -> str:
-        return re.sub(r"\s+", " ", text.replace("„", '"').replace("“", '"')).strip().lower()
+        return re.sub(r"\s+", " ", re.sub("[„“”]", '"', text)).strip().lower()
 
-    pieces = [p for p in re.split(r"\s*(?:\.\.\.|…)\s*", normalize(quote)) if p]
+    pieces = re.split(r"\s*(?:\.\.\.|…)\s*", normalize(quote))
+    pieces = [p.strip(" \"'«»") for p in pieces if p.strip(" \"'«»")]  # the model may add quotation marks
     passage, position = normalize(passage_text), 0
     for piece in pieces:
         position = passage.find(piece, position)
