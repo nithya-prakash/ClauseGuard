@@ -20,6 +20,7 @@ def finding(citation="§ 307 BGB", legal_basis="§ 307 BGB", evidence=QUOTE_307)
         ("§305c", ("BGB", "§ 305c")),
         ("Art. 28 DSGVO", ("DSGVO", "Art. 28")),
         ("Artikel 6 GDPR", ("DSGVO", "Art. 6")),
+        ("§ 28 Art. 28 DSGVO", ("DSGVO", "Art. 28")),
         ("general principles", None),
     ],
 )
@@ -29,6 +30,14 @@ def test_parse_citation(text, expected):
 
 def test_a_real_quote_from_a_retrieved_passage_is_verified():
     assert check_citation(finding(), [passage("§ 307")]) is None
+
+
+def test_a_quote_may_skip_words_with_an_ellipsis_but_not_reorder_them():
+    words = QUOTE_307.split()
+    elided = " ".join(words[:4]) + " … " + " ".join(words[-4:])
+    swapped = " ".join(words[-4:]) + " ... " + " ".join(words[:4])
+    assert check_citation(finding(evidence=elided), [passage("§ 307")]) is None
+    assert check_citation(finding(evidence=swapped), [passage("§ 307")]) is not None
 
 
 @pytest.mark.parametrize(

@@ -8,7 +8,6 @@ name a retrieved passage, agree with its own legal_basis, and quote text from th
 
 import re
 import secrets
-from difflib import SequenceMatcher
 from functools import lru_cache
 
 from openai import OpenAI
@@ -34,18 +33,19 @@ Risk levels (no others):
 - MEDIUM: a plausible concern under the evidence that a human should review.
 - HIGH: appears to conflict with or be prohibited by the evidence.
 
+Each finding cites exactly one passage, written as "§ 307 BGB" or "Art. 28 DSGVO", and quotes \
+it word for word; use "..." where you skip words.
+
 Answer with one JSON object and nothing else:
 {"risk_level": "LOW|MEDIUM|HIGH", "confidence": "LOW|MEDIUM|HIGH", "explanation": "...",
  "findings": [{"claim": "...", "legal_basis": "...", "citation": "§ 307 BGB or Art. 28 DSGVO",
-   "evidence": "a quote copied word for word from the cited passage"}]}"""
-
-MIN_QUOTE_SIMILARITY = 0.5
+   "evidence": "a word-for-word quote from the cited passage"}]}"""
 
 
 def build_prompt(clause_text: str, clause_type: str, evidence: list[Passage]) -> str:
     boundary = secrets.token_hex(8)
     passages = "\n\n".join(
-        f"[{i}] {p.source} {p.section} - {p.title} ({p.source_url})\n{p.text}"
+        f"[{i}] {p.section} {p.source} - {p.title} ({p.source_url})\n{p.text}"
         for i, p in enumerate(evidence, start=1)
     )
     return f"""Screen this contract clause using only the legal evidence. This is not legal advice.
@@ -79,21 +79,29 @@ def ask_llm(prompt: str) -> str:
 
 
 def parse_citation(citation: str) -> tuple[str, str] | None:
-    if m := re.search(r"§\s*(\d+[a-zA-Z]?)", citation):
-        return "BGB", f"§ {m.group(1)}"
-    if m := re.search(r"Art(?:ikel|\.)?\s*(\d+)", citation, re.IGNORECASE):
-        return "DSGVO", f"Art. {m.group(1)}"
+    article = re.search(r"Art(?:ikel|\.)?\s*(\d+)", citation, re.IGNORECASE)
+    section = re.search(r"§\s*(\d+[a-zA-Z]?)", citation)
+    if article and (re.search(r"DSGVO|GDPR", citation, re.IGNORECASE) or not section):
+        return "DSGVO", f"Art. {article.group(1)}"
+    if section:
+        return "BGB", f"§ {section.group(1)}"
     return None
 
 
 def quote_is_supported(quote: str, passage_text: str) -> bool:
-    def normalize(text: str) -> str:
-        return re.sub(r"\s+", " ", text.strip().lower())
+    """Every piece of the quote between "..." must appear word for word, in order."""
 
-    quote, passage = normalize(quote), normalize(passage_text)
-    if not quote:
-        return False
-    return quote in passage or SequenceMatcher(None, quote, passage).ratio() >= MIN_QUOTE_SIMILARITY
+    def normalize(text: str) -> str:
+        return re.sub(r"\s+", " ", text.replace("„", '"').replace("“", '"')).strip().lower()
+
+    pieces = [p for p in re.split(r"\s*(?:\.\.\.|…)\s*", normalize(quote)) if p]
+    passage, position = normalize(passage_text), 0
+    for piece in pieces:
+        position = passage.find(piece, position)
+        if position < 0:
+            return False
+        position += len(piece)
+    return bool(pieces)
 
 
 def check_citation(finding: Finding, evidence: list[Passage]) -> str | None:
