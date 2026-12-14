@@ -1,0 +1,100 @@
+{
+  "evaluated_at": "2026-12-14T15:17:40+00:00",
+  "model": "openai/gpt-oss-120b",
+  "clauses": 8,
+  "passed_evidence_gate": 8,
+  "valid_schema": 8,
+  "cites_the_expected_section": 7,
+  "findings": 10,
+  "citations_verified": 8,
+  "citation_verified_rate": 0.8,
+  "risk_levels": {
+    "LOW": 8
+  },
+  "clauses_detail": [
+    {
+      "clause_id": "termination_cause_short",
+      "status": "ASSESSED",
+      "risk_level": "LOW",
+      "expected_section": "§ 314",
+      "cites_expected_section": true,
+      "findings": 1,
+      "verified": 0,
+      "problems": [
+        "The quoted evidence does not appear in § 314 BGB."
+      ]
+    },
+    {
+      "clause_id": "liability_limitation_short",
+      "status": "ASSESSED",
+      "risk_level": "LOW",
+      "expected_section": "§ 276",
+      "cites_expected_section": true,
+      "findings": 2,
+      "verified": 2,
+      "problems": []
+    },
+    {
+      "clause_id": "data_processing_short",
+      "status": "ASSESSED",
+      "risk_level": "LOW",
+      "expected_section": "Art. 28",
+      "cites_expected_section": true,
+      "findings": 2,
+      "verified": 2,
+      "problems": []
+    },
+    {
+      "clause_id": "general_terms_severability_short",
+      "status": "ASSESSED",
+      "risk_level": "LOW",
+      "expected_section": "§ 306",
+      "cites_expected_section": true,
+      "findings": 1,
+      "verified": 1,
+      "problems": []
+    },
+    {
+      "clause_id": "warranty_remedy_medium",
+      "status": "ASSESSED",
+      "risk_level": "LOW",
+      "expected_section": "§ 309",
+      "cites_expected_section": true,
+      "findings": 1,
+      "verified": 1,
+      "problems": []
+    },
+    {
+      "clause_id": "general_terms_agb_incorporation_short",
+      "status": "ASSESSED",
+      "risk_level": "LOW",
+      "expected_section": "§ 305",
+      "cites_expected_section": true,
+      "findings": 1,
+      "verified": 0,
+      "problems": [
+        "The quoted evidence does not appear in § 305 BGB."
+      ]
+    },
+    {
+      "clause_id": "general_terms_individual_agreement",
+      "status": "ASSESSED",
+      "risk_level": "LOW",
+      "expected_section": "§ 305b",
+      "cites_expected_section": true,
+      "findings": 1,
+      "verified": 1,
+      "problems": []
+    },
+    {
+      "clause_id": "liability_limitation_long",
+      "status": "ASSESSED",
+      "risk_level": "LOW",
+      "expected_section": "§ 309",
+      "cites_expected_section": false,
+      "findings": 1,
+      "verified": 1,
+      "problems": []
+    }
+  ]
+}

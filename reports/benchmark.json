@@ -1,0 +1,610 @@
+{
+  "evaluated_at": "2026-12-14T15:06:33+00:00",
+  "contracts": 5,
+  "clauses": 63,
+  "segmentation_exact_contracts": 5,
+  "tfidf": {
+    "accuracy": 0.635,
+    "accuracy_ci95": [
+      0.511,
+      0.743
+    ],
+    "macro_f1": 0.646
+  },
+  "lora": {
+    "accuracy": 0.492,
+    "accuracy_ci95": [
+      0.373,
+      0.612
+    ],
+    "macro_f1": 0.487
+  },
+  "clauses_unlike_training_data": {
+    "n": 53,
+    "rule": "max char 3-5-gram TF-IDF cosine to the training clauses <= 0.6",
+    "tfidf_accuracy": 0.585,
+    "lora_accuracy": 0.472
+  },
+  "held_out_split": {
+    "n": 20,
+    "tfidf_macro_f1": 0.547,
+    "lora_macro_f1": 0.627
+  },
+  "evidence_gate": {
+    "accuracy": 0.794,
+    "accuracy_ci95": [
+      0.678,
+      0.875
+    ],
+    "covered_clauses": 22
+  },
+  "clauses_detail": [
+    {
+      "contract": "original_dienstleistungsvertrag",
+      "section": "§ 1",
+      "expected_type": "GENERAL_TERMS",
+      "expected_covered": false,
+      "tfidf": "DATA_PROCESSING",
+      "lora": "PAYMENT",
+      "sufficient": false
+    },
+    {
+      "contract": "original_dienstleistungsvertrag",
+      "section": "§ 2",
+      "expected_type": "PAYMENT",
+      "expected_covered": false,
+      "tfidf": "PAYMENT",
+      "lora": "PAYMENT",
+      "sufficient": false
+    },
+    {
+      "contract": "original_dienstleistungsvertrag",
+      "section": "§ 3",
+      "expected_type": "TERMINATION",
+      "expected_covered": true,
+      "tfidf": "TERMINATION",
+      "lora": "TERMINATION",
+      "sufficient": false
+    },
+    {
+      "contract": "original_dienstleistungsvertrag",
+      "section": "§ 4",
+      "expected_type": "LIABILITY",
+      "expected_covered": true,
+      "tfidf": "LIABILITY",
+      "lora": "LIABILITY",
+      "sufficient": true
+    },
+    {
+      "contract": "original_dienstleistungsvertrag",
+      "section": "§ 5",
+      "expected_type": "WARRANTY",
+      "expected_covered": false,
+      "tfidf": "WARRANTY",
+      "lora": "WARRANTY",
+      "sufficient": false
+    },
+    {
+      "contract": "original_dienstleistungsvertrag",
+      "section": "§ 6",
+      "expected_type": "CONFIDENTIALITY",
+      "expected_covered": false,
+      "tfidf": "CONFIDENTIALITY",
+      "lora": "CONFIDENTIALITY",
+      "sufficient": true
+    },
+    {
+      "contract": "original_dienstleistungsvertrag",
+      "section": "§ 7",
+      "expected_type": "DATA_PROCESSING",
+      "expected_covered": true,
+      "tfidf": "DATA_PROCESSING",
+      "lora": "CONFIDENTIALITY",
+      "sufficient": true
+    },
+    {
+      "contract": "original_dienstleistungsvertrag",
+      "section": "§ 8",
+      "expected_type": "NON_COMPETE",
+      "expected_covered": false,
+      "tfidf": "OTHER",
+      "lora": "NON_COMPETE",
+      "sufficient": false
+    },
+    {
+      "contract": "original_dienstleistungsvertrag",
+      "section": "§ 9",
+      "expected_type": "INTELLECTUAL_PROPERTY",
+      "expected_covered": false,
+      "tfidf": "INTELLECTUAL_PROPERTY",
+      "lora": "INTELLECTUAL_PROPERTY",
+      "sufficient": false
+    },
+    {
+      "contract": "original_dienstleistungsvertrag",
+      "section": "§ 10",
+      "expected_type": "GENERAL_TERMS",
+      "expected_covered": true,
+      "tfidf": "GENERAL_TERMS",
+      "lora": "GENERAL_TERMS",
+      "sufficient": false
+    },
+    {
+      "contract": "kaufvertrag_maschine",
+      "section": "§ 1",
+      "expected_type": "GENERAL_TERMS",
+      "expected_covered": false,
+      "tfidf": "WARRANTY",
+      "lora": "WARRANTY",
+      "sufficient": false
+    },
+    {
+      "contract": "kaufvertrag_maschine",
+      "section": "§ 2",
+      "expected_type": "PAYMENT",
+      "expected_covered": false,
+      "tfidf": "PAYMENT",
+      "lora": "PAYMENT",
+      "sufficient": false
+    },
+    {
+      "contract": "kaufvertrag_maschine",
+      "section": "§ 3",
+      "expected_type": "OTHER",
+      "expected_covered": false,
+      "tfidf": "WARRANTY",
+      "lora": "WARRANTY",
+      "sufficient": false
+    },
+    {
+      "contract": "kaufvertrag_maschine",
+      "section": "§ 4",
+      "expected_type": "OTHER",
+      "expected_covered": false,
+      "tfidf": "INTELLECTUAL_PROPERTY",
+      "lora": "LIABILITY",
+      "sufficient": false
+    },
+    {
+      "contract": "kaufvertrag_maschine",
+      "section": "§ 5",
+      "expected_type": "WARRANTY",
+      "expected_covered": false,
+      "tfidf": "WARRANTY",
+      "lora": "WARRANTY",
+      "sufficient": false
+    },
+    {
+      "contract": "kaufvertrag_maschine",
+      "section": "§ 6",
+      "expected_type": "LIABILITY",
+      "expected_covered": true,
+      "tfidf": "LIABILITY",
+      "lora": "LIABILITY",
+      "sufficient": true
+    },
+    {
+      "contract": "kaufvertrag_maschine",
+      "section": "§ 7",
+      "expected_type": "PAYMENT",
+      "expected_covered": false,
+      "tfidf": "PAYMENT",
+      "lora": "LIABILITY",
+      "sufficient": false
+    },
+    {
+      "contract": "kaufvertrag_maschine",
+      "section": "§ 8",
+      "expected_type": "TERMINATION",
+      "expected_covered": true,
+      "tfidf": "GENERAL_TERMS",
+      "lora": "NON_COMPETE",
+      "sufficient": true
+    },
+    {
+      "contract": "kaufvertrag_maschine",
+      "section": "§ 9",
+      "expected_type": "CONFIDENTIALITY",
+      "expected_covered": false,
+      "tfidf": "CONFIDENTIALITY",
+      "lora": "CONFIDENTIALITY",
+      "sufficient": false
+    },
+    {
+      "contract": "kaufvertrag_maschine",
+      "section": "§ 10",
+      "expected_type": "DATA_PROCESSING",
+      "expected_covered": true,
+      "tfidf": "DATA_PROCESSING",
+      "lora": "DATA_PROCESSING",
+      "sufficient": false
+    },
+    {
+      "contract": "kaufvertrag_maschine",
+      "section": "§ 11",
+      "expected_type": "NON_COMPETE",
+      "expected_covered": false,
+      "tfidf": "OTHER",
+      "lora": "WARRANTY",
+      "sufficient": false
+    },
+    {
+      "contract": "kaufvertrag_maschine",
+      "section": "§ 12",
+      "expected_type": "GENERAL_TERMS",
+      "expected_covered": true,
+      "tfidf": "GENERAL_TERMS",
+      "lora": "GENERAL_TERMS",
+      "sufficient": false
+    },
+    {
+      "contract": "kaufvertrag_maschine",
+      "section": "§ 13",
+      "expected_type": "OTHER",
+      "expected_covered": false,
+      "tfidf": "GENERAL_TERMS",
+      "lora": "GENERAL_TERMS",
+      "sufficient": false
+    },
+    {
+      "contract": "arbeitsvertrag_entwickler",
+      "section": "§ 1",
+      "expected_type": "GENERAL_TERMS",
+      "expected_covered": false,
+      "tfidf": "TERMINATION",
+      "lora": "DATA_PROCESSING",
+      "sufficient": false
+    },
+    {
+      "contract": "arbeitsvertrag_entwickler",
+      "section": "§ 2",
+      "expected_type": "PAYMENT",
+      "expected_covered": false,
+      "tfidf": "PAYMENT",
+      "lora": "PAYMENT",
+      "sufficient": false
+    },
+    {
+      "contract": "arbeitsvertrag_entwickler",
+      "section": "§ 3",
+      "expected_type": "TERMINATION",
+      "expected_covered": true,
+      "tfidf": "TERMINATION",
+      "lora": "TERMINATION",
+      "sufficient": false
+    },
+    {
+      "contract": "arbeitsvertrag_entwickler",
+      "section": "§ 4",
+      "expected_type": "OTHER",
+      "expected_covered": false,
+      "tfidf": "LIABILITY",
+      "lora": "LIABILITY",
+      "sufficient": false
+    },
+    {
+      "contract": "arbeitsvertrag_entwickler",
+      "section": "§ 5",
+      "expected_type": "CONFIDENTIALITY",
+      "expected_covered": false,
+      "tfidf": "CONFIDENTIALITY",
+      "lora": "LIABILITY",
+      "sufficient": false
+    },
+    {
+      "contract": "arbeitsvertrag_entwickler",
+      "section": "§ 6",
+      "expected_type": "NON_COMPETE",
+      "expected_covered": false,
+      "tfidf": "INTELLECTUAL_PROPERTY",
+      "lora": "CONFIDENTIALITY",
+      "sufficient": false
+    },
+    {
+      "contract": "arbeitsvertrag_entwickler",
+      "section": "§ 7",
+      "expected_type": "NON_COMPETE",
+      "expected_covered": false,
+      "tfidf": "NON_COMPETE",
+      "lora": "NON_COMPETE",
+      "sufficient": false
+    },
+    {
+      "contract": "arbeitsvertrag_entwickler",
+      "section": "§ 8",
+      "expected_type": "INTELLECTUAL_PROPERTY",
+      "expected_covered": false,
+      "tfidf": "INTELLECTUAL_PROPERTY",
+      "lora": "INTELLECTUAL_PROPERTY",
+      "sufficient": false
+    },
+    {
+      "contract": "arbeitsvertrag_entwickler",
+      "section": "§ 9",
+      "expected_type": "DATA_PROCESSING",
+      "expected_covered": true,
+      "tfidf": "DATA_PROCESSING",
+      "lora": "DATA_PROCESSING",
+      "sufficient": true
+    },
+    {
+      "contract": "arbeitsvertrag_entwickler",
+      "section": "§ 10",
+      "expected_type": "LIABILITY",
+      "expected_covered": true,
+      "tfidf": "LIABILITY",
+      "lora": "LIABILITY",
+      "sufficient": false
+    },
+    {
+      "contract": "arbeitsvertrag_entwickler",
+      "section": "§ 11",
+      "expected_type": "OTHER",
+      "expected_covered": false,
+      "tfidf": "OTHER",
+      "lora": "DATA_PROCESSING",
+      "sufficient": false
+    },
+    {
+      "contract": "arbeitsvertrag_entwickler",
+      "section": "§ 12",
+      "expected_type": "GENERAL_TERMS",
+      "expected_covered": true,
+      "tfidf": "GENERAL_TERMS",
+      "lora": "CONFIDENTIALITY",
+      "sufficient": false
+    },
+    {
+      "contract": "arbeitsvertrag_entwickler",
+      "section": "§ 13",
+      "expected_type": "GENERAL_TERMS",
+      "expected_covered": true,
+      "tfidf": "GENERAL_TERMS",
+      "lora": "GENERAL_TERMS",
+      "sufficient": true
+    },
+    {
+      "contract": "saas_nutzungsvertrag",
+      "section": "§ 1",
+      "expected_type": "GENERAL_TERMS",
+      "expected_covered": false,
+      "tfidf": "OTHER",
+      "lora": "DATA_PROCESSING",
+      "sufficient": false
+    },
+    {
+      "contract": "saas_nutzungsvertrag",
+      "section": "§ 2",
+      "expected_type": "PAYMENT",
+      "expected_covered": false,
+      "tfidf": "PAYMENT",
+      "lora": "PAYMENT",
+      "sufficient": false
+    },
+    {
+      "contract": "saas_nutzungsvertrag",
+      "section": "§ 3",
+      "expected_type": "PAYMENT",
+      "expected_covered": false,
+      "tfidf": "TERMINATION",
+      "lora": "PAYMENT",
+      "sufficient": false
+    },
+    {
+      "contract": "saas_nutzungsvertrag",
+      "section": "§ 4",
+      "expected_type": "TERMINATION",
+      "expected_covered": true,
+      "tfidf": "TERMINATION",
+      "lora": "TERMINATION",
+      "sufficient": false
+    },
+    {
+      "contract": "saas_nutzungsvertrag",
+      "section": "§ 5",
+      "expected_type": "WARRANTY",
+      "expected_covered": false,
+      "tfidf": "LIABILITY",
+      "lora": "WARRANTY",
+      "sufficient": false
+    },
+    {
+      "contract": "saas_nutzungsvertrag",
+      "section": "§ 6",
+      "expected_type": "LIABILITY",
+      "expected_covered": true,
+      "tfidf": "LIABILITY",
+      "lora": "LIABILITY",
+      "sufficient": false
+    },
+    {
+      "contract": "saas_nutzungsvertrag",
+      "section": "§ 7",
+      "expected_type": "INTELLECTUAL_PROPERTY",
+      "expected_covered": false,
+      "tfidf": "LIABILITY",
+      "lora": "INTELLECTUAL_PROPERTY",
+      "sufficient": false
+    },
+    {
+      "contract": "saas_nutzungsvertrag",
+      "section": "§ 8",
+      "expected_type": "DATA_PROCESSING",
+      "expected_covered": true,
+      "tfidf": "DATA_PROCESSING",
+      "lora": "DATA_PROCESSING",
+      "sufficient": true
+    },
+    {
+      "contract": "saas_nutzungsvertrag",
+      "section": "§ 9",
+      "expected_type": "DATA_PROCESSING",
+      "expected_covered": true,
+      "tfidf": "DATA_PROCESSING",
+      "lora": "DATA_PROCESSING",
+      "sufficient": true
+    },
+    {
+      "contract": "saas_nutzungsvertrag",
+      "section": "§ 10",
+      "expected_type": "CONFIDENTIALITY",
+      "expected_covered": false,
+      "tfidf": "OTHER",
+      "lora": "TERMINATION",
+      "sufficient": false
+    },
+    {
+      "contract": "saas_nutzungsvertrag",
+      "section": "§ 11",
+      "expected_type": "GENERAL_TERMS",
+      "expected_covered": true,
+      "tfidf": "TERMINATION",
+      "lora": "DATA_PROCESSING",
+      "sufficient": false
+    },
+    {
+      "contract": "saas_nutzungsvertrag",
+      "section": "§ 12",
+      "expected_type": "NON_COMPETE",
+      "expected_covered": false,
+      "tfidf": "NON_COMPETE",
+      "lora": "LIABILITY",
+      "sufficient": false
+    },
+    {
+      "contract": "saas_nutzungsvertrag",
+      "section": "§ 13",
+      "expected_type": "OTHER",
+      "expected_covered": false,
+      "tfidf": "TERMINATION",
+      "lora": "GENERAL_TERMS",
+      "sufficient": false
+    },
+    {
+      "contract": "agenturvertrag_marketing",
+      "section": "§ 1",
+      "expected_type": "GENERAL_TERMS",
+      "expected_covered": false,
+      "tfidf": "CONFIDENTIALITY",
+      "lora": "PAYMENT",
+      "sufficient": false
+    },
+    {
+      "contract": "agenturvertrag_marketing",
+      "section": "§ 2",
+      "expected_type": "PAYMENT",
+      "expected_covered": false,
+      "tfidf": "PAYMENT",
+      "lora": "LIABILITY",
+      "sufficient": false
+    },
+    {
+      "contract": "agenturvertrag_marketing",
+      "section": "§ 3",
+      "expected_type": "PAYMENT",
+      "expected_covered": false,
+      "tfidf": "INTELLECTUAL_PROPERTY",
+      "lora": "DATA_PROCESSING",
+      "sufficient": false
+    },
+    {
+      "contract": "agenturvertrag_marketing",
+      "section": "§ 4",
+      "expected_type": "OTHER",
+      "expected_covered": false,
+      "tfidf": "WARRANTY",
+      "lora": "LIABILITY",
+      "sufficient": false
+    },
+    {
+      "contract": "agenturvertrag_marketing",
+      "section": "§ 5",
+      "expected_type": "WARRANTY",
+      "expected_covered": false,
+      "tfidf": "WARRANTY",
+      "lora": "LIABILITY",
+      "sufficient": false
+    },
+    {
+      "contract": "agenturvertrag_marketing",
+      "section": "§ 6",
+      "expected_type": "LIABILITY",
+      "expected_covered": true,
+      "tfidf": "LIABILITY",
+      "lora": "LIABILITY",
+      "sufficient": false
+    },
+    {
+      "contract": "agenturvertrag_marketing",
+      "section": "§ 7",
+      "expected_type": "TERMINATION",
+      "expected_covered": true,
+      "tfidf": "TERMINATION",
+      "lora": "GENERAL_TERMS",
+      "sufficient": true
+    },
+    {
+      "contract": "agenturvertrag_marketing",
+      "section": "§ 8",
+      "expected_type": "INTELLECTUAL_PROPERTY",
+      "expected_covered": false,
+      "tfidf": "INTELLECTUAL_PROPERTY",
+      "lora": "LIABILITY",
+      "sufficient": false
+    },
+    {
+      "contract": "agenturvertrag_marketing",
+      "section": "§ 9",
+      "expected_type": "INTELLECTUAL_PROPERTY",
+      "expected_covered": false,
+      "tfidf": "PAYMENT",
+      "lora": "DATA_PROCESSING",
+      "sufficient": false
+    },
+    {
+      "contract": "agenturvertrag_marketing",
+      "section": "§ 10",
+      "expected_type": "CONFIDENTIALITY",
+      "expected_covered": false,
+      "tfidf": "CONFIDENTIALITY",
+      "lora": "DATA_PROCESSING",
+      "sufficient": false
+    },
+    {
+      "contract": "agenturvertrag_marketing",
+      "section": "§ 11",
+      "expected_type": "NON_COMPETE",
+      "expected_covered": false,
+      "tfidf": "NON_COMPETE",
+      "lora": "DATA_PROCESSING",
+      "sufficient": false
+    },
+    {
+      "contract": "agenturvertrag_marketing",
+      "section": "§ 12",
+      "expected_type": "DATA_PROCESSING",
+      "expected_covered": true,
+      "tfidf": "DATA_PROCESSING",
+      "lora": "DATA_PROCESSING",
+      "sufficient": false
+    },
+    {
+      "contract": "agenturvertrag_marketing",
+      "section": "§ 13",
+      "expected_type": "OTHER",
+      "expected_covered": false,
+      "tfidf": "OTHER",
+      "lora": "CONFIDENTIALITY",
+      "sufficient": false
+    },
+    {
+      "contract": "agenturvertrag_marketing",
+      "section": "§ 14",
+      "expected_type": "GENERAL_TERMS",
+      "expected_covered": true,
+      "tfidf": "OTHER",
+      "lora": "LIABILITY",
+      "sufficient": true
+    }
+  ]
+}

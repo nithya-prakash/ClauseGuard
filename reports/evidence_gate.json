@@ -1,0 +1,396 @@
+{
+  "evaluated_at": "2026-12-14T11:29:17+00:00",
+  "conclusive_clauses": 49,
+  "ambiguous_left_out": 5,
+  "accuracy": 0.857,
+  "accuracy_ci95": [
+    0.733,
+    0.929
+  ],
+  "confusion": {
+    "passed_and_covered": 26,
+    "blocked_and_not_covered": 16,
+    "passed_but_not_covered": 1,
+    "blocked_but_covered": 6
+  },
+  "clauses_detail": [
+    {
+      "clause_id": "general_terms_scope_short",
+      "coverage": "INSUFFICIENT",
+      "expected": false,
+      "predicted": false,
+      "adjusted_score": -5.087
+    },
+    {
+      "clause_id": "general_terms_scope_medium",
+      "coverage": "INSUFFICIENT",
+      "expected": false,
+      "predicted": false,
+      "adjusted_score": -7.722
+    },
+    {
+      "clause_id": "general_terms_scope_long",
+      "coverage": "INSUFFICIENT",
+      "expected": false,
+      "predicted": false,
+      "adjusted_score": -4.95
+    },
+    {
+      "clause_id": "general_terms_severability_short",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": 3.052
+    },
+    {
+      "clause_id": "general_terms_severability_medium",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": 1.944
+    },
+    {
+      "clause_id": "general_terms_severability_long",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": 1.167
+    },
+    {
+      "clause_id": "general_terms_agb_incorporation_short",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": 9.208
+    },
+    {
+      "clause_id": "general_terms_agb_incorporation_long",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": -0.275
+    },
+    {
+      "clause_id": "general_terms_individual_agreement",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": 13.206
+    },
+    {
+      "clause_id": "payment_deadline_short",
+      "coverage": "PARTIAL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": -3.755
+    },
+    {
+      "clause_id": "payment_deadline_medium",
+      "coverage": "PARTIAL",
+      "expected": true,
+      "predicted": false,
+      "adjusted_score": -6.596
+    },
+    {
+      "clause_id": "payment_deadline_long",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": false,
+      "adjusted_score": -5.506
+    },
+    {
+      "clause_id": "payment_method_short",
+      "coverage": "INSUFFICIENT",
+      "expected": false,
+      "predicted": false,
+      "adjusted_score": -11.641
+    },
+    {
+      "clause_id": "termination_cause_short",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": 13.814
+    },
+    {
+      "clause_id": "termination_cause_medium",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": 11.846
+    },
+    {
+      "clause_id": "termination_cause_long",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": -1.986
+    },
+    {
+      "clause_id": "liability_limitation_short",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": -1.776
+    },
+    {
+      "clause_id": "liability_limitation_medium",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": 2.158
+    },
+    {
+      "clause_id": "liability_limitation_long",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": 2.411
+    },
+    {
+      "clause_id": "warranty_remedy_short",
+      "coverage": "PARTIAL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": -3.7
+    },
+    {
+      "clause_id": "warranty_remedy_medium",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": -3.945
+    },
+    {
+      "clause_id": "warranty_remedy_long",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": false,
+      "adjusted_score": -5.497
+    },
+    {
+      "clause_id": "warranty_spec_short",
+      "coverage": "INSUFFICIENT",
+      "expected": false,
+      "predicted": false,
+      "adjusted_score": -9.019
+    },
+    {
+      "clause_id": "confidentiality_short",
+      "coverage": "INSUFFICIENT",
+      "expected": false,
+      "predicted": false,
+      "adjusted_score": -7.773
+    },
+    {
+      "clause_id": "confidentiality_medium",
+      "coverage": "INSUFFICIENT",
+      "expected": false,
+      "predicted": false,
+      "adjusted_score": -6.041
+    },
+    {
+      "clause_id": "confidentiality_long",
+      "coverage": "INSUFFICIENT",
+      "expected": false,
+      "predicted": false,
+      "adjusted_score": -4.756
+    },
+    {
+      "clause_id": "data_processing_short",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": 3.274
+    },
+    {
+      "clause_id": "data_processing_medium",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": 1.476
+    },
+    {
+      "clause_id": "data_processing_long",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": 3.302
+    },
+    {
+      "clause_id": "data_processing_vague",
+      "coverage": "AMBIGUOUS",
+      "expected": null,
+      "predicted": true,
+      "adjusted_score": -4.027
+    },
+    {
+      "clause_id": "non_compete_short",
+      "coverage": "INSUFFICIENT",
+      "expected": false,
+      "predicted": false,
+      "adjusted_score": -7.169
+    },
+    {
+      "clause_id": "non_compete_long",
+      "coverage": "INSUFFICIENT",
+      "expected": false,
+      "predicted": false,
+      "adjusted_score": -8.38
+    },
+    {
+      "clause_id": "non_compete_lexical_trap",
+      "coverage": "INSUFFICIENT",
+      "expected": false,
+      "predicted": false,
+      "adjusted_score": -5.078
+    },
+    {
+      "clause_id": "ip_assignment_short",
+      "coverage": "INSUFFICIENT",
+      "expected": false,
+      "predicted": false,
+      "adjusted_score": -5.173
+    },
+    {
+      "clause_id": "ip_assignment_long",
+      "coverage": "INSUFFICIENT",
+      "expected": false,
+      "predicted": false,
+      "adjusted_score": -5.441
+    },
+    {
+      "clause_id": "hybrid_liability_warranty",
+      "coverage": "AMBIGUOUS",
+      "expected": null,
+      "predicted": false,
+      "adjusted_score": -7.093
+    },
+    {
+      "clause_id": "vague_risk_allocation",
+      "coverage": "AMBIGUOUS",
+      "expected": null,
+      "predicted": false,
+      "adjusted_score": -8.934
+    },
+    {
+      "clause_id": "jurisdiction_only",
+      "coverage": "AMBIGUOUS",
+      "expected": null,
+      "predicted": false,
+      "adjusted_score": -5.915
+    },
+    {
+      "clause_id": "schriftform_clause",
+      "coverage": "AMBIGUOUS",
+      "expected": null,
+      "predicted": true,
+      "adjusted_score": -2.66
+    },
+    {
+      "clause_id": "penalty_for_confidentiality_breach",
+      "coverage": "PARTIAL",
+      "expected": true,
+      "predicted": false,
+      "adjusted_score": -10.052
+    },
+    {
+      "clause_id": "surprising_clause_short",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": 8.725
+    },
+    {
+      "clause_id": "surprising_clause_long",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": 6.022
+    },
+    {
+      "clause_id": "b2b_scope_clause_short",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": 9.804
+    },
+    {
+      "clause_id": "b2b_scope_definition_partial",
+      "coverage": "PARTIAL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": 0.891
+    },
+    {
+      "clause_id": "data_minimization_clause_short",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": 3.754
+    },
+    {
+      "clause_id": "consent_basis_clause_short",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": -1.699
+    },
+    {
+      "clause_id": "purpose_limitation_clause_medium",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": false,
+      "adjusted_score": -5.69
+    },
+    {
+      "clause_id": "dominant_single_match_termination_medium",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": 3.25
+    },
+    {
+      "clause_id": "termination_ordinary_notice_short",
+      "coverage": "INSUFFICIENT",
+      "expected": false,
+      "predicted": false,
+      "adjusted_score": -9.057
+    },
+    {
+      "clause_id": "hybrid_topic_liability_dataprocessing",
+      "coverage": "FULL",
+      "expected": true,
+      "predicted": true,
+      "adjusted_score": -2.88
+    },
+    {
+      "clause_id": "confidentiality_penalty_medium",
+      "coverage": "PARTIAL",
+      "expected": true,
+      "predicted": false,
+      "adjusted_score": -9.662
+    },
+    {
+      "clause_id": "confidentiality_extreme_long",
+      "coverage": "INSUFFICIENT",
+      "expected": false,
+      "predicted": true,
+      "adjusted_score": -1.95
+    },
+    {
+      "clause_id": "ip_assignment_medium",
+      "coverage": "INSUFFICIENT",
+      "expected": false,
+      "predicted": false,
+      "adjusted_score": -8.223
+    },
+    {
+      "clause_id": "payment_currency_medium",
+      "coverage": "INSUFFICIENT",
+      "expected": false,
+      "predicted": false,
+      "adjusted_score": -9.883
+    }
+  ]
+}
