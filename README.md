@@ -1,150 +1,102 @@
 # ClauseGuard
 
-First-pass risk screening for German contracts: clause segmentation, LoRA classification, hybrid legal retrieval with an evidence gate, and citation-checked LLM reasoning. **Not legal advice.**
+First-pass risk screening for German contracts. It splits a contract into clauses, classifies each one, finds the BGB and DSGVO passages behind it, and only lets an LLM assess the clause when the evidence is good enough. Every citation the LLM makes is then checked against the statute. **Not legal advice.**
 
 [![CI](https://github.com/nithya-prakash/ClauseGuard/actions/workflows/ci.yml/badge.svg)](https://github.com/nithya-prakash/ClauseGuard/actions/workflows/ci.yml) ![Python 3.12](https://img.shields.io/badge/python-3.12-blue) ![License MIT](https://img.shields.io/badge/license-MIT-green)
 
-![ClauseGuard demo](docs/demo.gif)
+![Uploading a 10-clause contract, reading the cited findings, and recording review decisions](docs/demo.gif)
 
-*Upload, analysis and the PDF report. Neo4j expansion is not shown (it is off by default and showed no gain).*
+*Recorded in Chrome against this version in real time, with no cuts or speed-up, using `openai/gpt-oss-120b` on Groq. The sample contract has 10 clauses: 3 pass the evidence gate and go to the LLM, 7 do not. The recording script retakes a run when no clause comes out MEDIUM or HIGH with a verified citation, or when a clause fails; the review decisions in it are made by the script.*
 
-![Review API and MCP server](docs/demo_review_mcp.gif)
-
-*Human review API and MCP tools, run against a local stack without an API key, so every clause is flagged for review.*
-
-> ClauseGuard gives an AI-assisted screening signal. It does not decide whether a contract is legally valid. Consult a qualified lawyer.
+> ClauseGuard gives an AI-assisted screening signal. It does not decide whether a contract is legally valid.
 
 ## Results
 
-Every number comes from a script in `eval/` that writes to `reports/`. All benchmarks are small and hand-authored by the same person who built the system, so read them as "the pipeline works", not as accuracy claims.
+Every number comes from a script in `eval/` that writes to `reports/`. The benchmarks are small and were written and labeled by the person who built the system, so read them as "the pipeline works", not as accuracy claims.
 
-| Component | Result | Benchmark |
+| What | Result | Data |
 |---|---|---|
-| Segmentation | 10/10 clauses on the original contract; exact on **5 of 5** contracts (the benchmark exposed a wrapped-line bug, since fixed) | 5 synthetic contracts |
-| Classification, LoRA vs TF-IDF baseline | accuracy **0.56** [0.43, 0.67] vs **0.63** [0.51, 0.74]; macro F1 0.55 vs 0.65 | 63 clauses, 5 contracts |
-| Classification, held-out split of the training data | macro F1 0.59 vs 0.547 | 20 examples |
-| Retrieval, dense + BM25 + RRF + reranker | Recall@1 0.87, Recall@5 **1.00**, NDCG@5 0.95 | 15 queries over a 15-passage corpus |
-| End-to-end classification | 0.80 accuracy | the same 10-clause contract |
-| Evidence-sufficiency gate | accuracy 0.30 → 0.60 → **0.70** across two recalibrations (10-clause benchmark); **0.79** [0.68, 0.88] on the 63-clause set | 54-example calibration set; 63 clauses |
-| Graph expansion (Neo4j) | **no measured gain**: Recall@5 1.00 with and without it | 15 queries |
-| LLM reasoning and citation verification | **not measured** | needs an Anthropic key |
-| Tests | 139 collected; 135 pass (unit + integration, with Neo4j), 1 live-LLM test skipped, 3 live-website tests excluded; ruff and mypy clean; frontend 24 Vitest tests | |
+| Clause splitting | exact on **5 of 5** contracts | 63 clauses |
+| Clause type, TF-IDF vs LoRA | accuracy **0.63** [0.51, 0.74] vs 0.49 [0.37, 0.61]; macro F1 0.65 vs 0.49 | 63 clauses |
+| the same, on clauses unlike the training data | 0.59 vs 0.47 | 53 of the 63 |
+| the same, held-out split of the training data | macro F1 0.55 vs 0.63 | 20 clauses |
+| Retrieval: dense + BM25 + RRF + cross-encoder | Recall@1 **0.87**, Recall@5 **1.00**, NDCG@5 0.95 (dense alone: 0.80, 0.93, 0.88) | 15 queries, 15 passages |
+| Evidence gate agrees with a human on coverage | **0.79** [0.68, 0.88] | 63 clauses |
+| the same, on the clauses it was fitted on | 0.86 | 49 clauses |
+| LLM reasoning (`gpt-oss-120b`) | 8 of 8 valid answers; 7 of 8 cite the section a human chose; **8 of 10** citations verified | 8 clauses |
 
-On the larger 63-clause benchmark the LoRA classifier does **not** beat the TF-IDF baseline (intervals overlap; 10 clauses resemble training clauses, and excluding them gives 0.53 vs 0.59), so the earlier LoRA gain on 20 examples did not hold up. The pipeline still uses LoRA by default. Retrieval is at ceiling because the corpus has only 15 passages, so the reranker's +0.07 Recall@1 is a weak signal. Details and caveats are in each report under `reports/`.
-
-## Quickstart
-
-```bash
-cp .env.example .env
-docker compose up -d --build
-QDRANT_URL=http://localhost:6339 python legal_corpus/ingestion/index_corpus.py
-open http://localhost:3005
-```
-
-No API key is needed. Without `ANTHROPIC_API_KEY` the reasoning stage returns `NOT_CONFIGURED` instead of inventing output.
-
-| Variable | Purpose |
-|---|---|
-| `ANTHROPIC_API_KEY` | enables LLM reasoning (never run live here) |
-| `DATABASE_URL`, `QDRANT_URL`, `REDIS_URL`, `CELERY_*` | service endpoints; `.env.example` uses docker-network names |
-| `GRAPH_EXPANSION_ENABLED` | optional Neo4j expansion, default `false` |
-| `NEO4J_URI`, `NEO4J_USER`, `NEO4J_PASSWORD` | Neo4j connection (compose default password `clauseguard-dev`) |
-| `CORS_ALLOWED_ORIGINS` | allowed frontend origins |
+- **LoRA does not beat TF-IDF** on the 63 clauses, so TF-IDF is the default (`CLASSIFIER=lora` switches). LoRA's numbers also move with each retraining: 0.49 to 0.56 accuracy across runs.
+- **Retrieval is at its ceiling** because the corpus has only 15 passages; the reranker's gain at Recall@1 is a weak signal.
+- **The first reasoning run verified only 4 of 10 citations.** The model shortened correct quotes with "..." and wrote citations like "§ 28 Art. 28 DSGVO"; the checker now handles both. The remaining 2 failures are real paraphrases. Each run is one pass at temperature 0. Risk levels are not scored, because deciding whether a clause is risky is a legal judgment this project cannot label.
 
 ## How it works
 
 ```mermaid
-flowchart TD
-    A[PDF/DOCX] --> B[Segment into clauses]
-    B --> C[LoRA DistilBERT: 10 classes]
-    B --> D[Dense + BM25 + RRF + cross-encoder rerank]
-    D -.optional.-> N[Neo4j: add cited passages]
-    D --> E{Evidence sufficient?}
-    E -- no --> F[INSUFFICIENT_EVIDENCE, no LLM call]
-    E -- yes --> G[Claude tool-use reasoning]
-    G --> H[Citation verification]
-    C --> I[Per-clause result]
-    F --> I
+flowchart LR
+    A[PDF or DOCX] --> B[Split into clauses]
+    B --> C[TF-IDF classifier]
+    B --> D[Dense + BM25, RRF, cross-encoder]
+    D --> E{Evidence gate}
+    E -- not enough --> F[No LLM call]
+    E -- enough --> G[LLM, JSON schema]
+    G --> H[Citation checks]
+    F --> I[Flags for human review]
     H --> I
-    I --> J[Web UI, PDF report, Postgres]
 ```
 
-Stack: FastAPI, Postgres, Qdrant, Redis/Celery, Next.js 16, `distilbert-base-multilingual-cased` + PEFT LoRA, `multilingual-e5-small`, `rank_bm25`, reportlab.
+1. **Splitting** ([app/documents.py](app/documents.py)): pdfplumber or python-docx, running headers and footers removed, split at German clause headings (`§ 3`, `Art. 5`, `3.2`, `(1)`). Scanned PDFs, broken files and zip-bomb DOCX files are rejected.
+2. **Retrieval** ([app/retrieval.py](app/retrieval.py)): `multilingual-e5-small` in an in-process Qdrant and BM25, fused with reciprocal rank fusion; `mmarco-mMiniLMv2` reranks the top 10 and keeps 5.
+3. **Evidence gate**: `top score − 1.5 · ln(clause length) + 1.2 · (top − second score) ≥ −4.42`. A long clause inflates the reranker's score, and a clear winner is a better sign than near-ties. Below the threshold the LLM is never called.
+4. **LLM** ([app/reasoning.py](app/reasoning.py)): any OpenAI-compatible API (local Ollama by default, or Groq). It sees the 2 best-matching paragraphs of each of the top 3 statutes, which keeps a prompt under 4,000 characters; whole statutes made it up to 31,000 and hit Groq's free limit of 8,000 tokens a minute. The clause sits inside a tag with a random boundary, and the prompt says never to follow instructions in it. An answer that breaks the schema is retried once.
+5. **Citation checks**: the cited section must exist in the corpus, be among the passages the LLM saw, agree with the finding's own legal basis, and the quote must appear word for word (pieces between "..." in order).
+6. **Review** ([app/analysis.py](app/analysis.py)): a clause is flagged for MEDIUM or HIGH risk, an unverified citation, low model confidence, missing evidence or a failure. A reviewer confirms, dismisses or escalates; decisions are stored next to the AI's assessment and never change it.
 
-## Usage
+Stack: FastAPI, SQLite, Qdrant (in-process), scikit-learn, PEFT LoRA on `distilbert-base-multilingual-cased`, sentence-transformers, the `openai` client, MCP.
+
+## Quickstart
 
 ```bash
-curl -X POST localhost:8004/documents -F "file=@contract.pdf;type=application/pdf"
-curl -X POST localhost:8004/documents/{id}/analyze
-curl localhost:8004/documents/{id}/report -o report.pdf
+pip install -e ".[dev]"
+python training/train_tfidf.py      # seconds
+python training/train_lora.py       # optional, about a minute on an Apple-silicon Mac
+cp .env.example .env                # local Ollama by default; or add your Groq key there
+uvicorn app.api:app --port 8000     # then open http://localhost:8000
 ```
 
-Review flagged clauses (MEDIUM/HIGH risk, insufficient evidence, unverified citation, low confidence, pipeline error):
+The first analysis downloads two models of about 470 MB each (LoRA adds 540 MB). With a local model, each clause that passes the gate takes much longer than on Groq.
 
-```bash
-curl localhost:8004/documents/{id}/review
-curl -X PUT localhost:8004/documents/{id}/review -H 'content-type: application/json' \
-  -d '{"decisions": {"c001": {"decision": "ESCALATE", "note": "needs a lawyer"}}}'
-```
-
-Decisions are CONFIRM, DISMISS or ESCALATE and never change the AI risk level; clauses without a decision stay `UNREVIEWED`. Also available: the async Celery job path (used by the web UI), and a read-only MCP server (`cd backend && python -m app.mcp_server`) with tools `get_scope`, `search_legal_corpus`, `get_passage`, `related_passages`, tested over stdio.
-
-## Evaluation method
-
-Each `eval/<component>/` script runs the real pipeline and writes a report plus raw JSON to `reports/`. Splits are deterministic (positional, no seed). Reports mark anything unrun as `NOT_MEASURED` rather than estimating it. The evidence gate was recalibrated twice on held-out splits; a candidate that looked better on one split but had an identical confusion matrix on the full sample was discarded ([reports/evidence_sufficiency/](reports/evidence_sufficiency/)).
-
-```bash
-python eval/segmentation/evaluate_segmentation.py
-QDRANT_URL=http://localhost:6339 python eval/benchmark/evaluate_benchmark.py   # 5 contracts, 63 clauses
-python eval/classification/evaluate_lora.py
-QDRANT_URL=http://localhost:6339 python eval/retrieval/evaluate_retrieval.py
-QDRANT_URL=http://localhost:6339 python eval/end_to_end/evaluate_end_to_end.py
-NEO4J_PASSWORD=clauseguard-dev QDRANT_URL=http://localhost:6339 python eval/graph/evaluate_graph_expansion.py
-```
-
-## Feature status
-
-| Feature | Status |
+| Endpoint | |
 |---|---|
-| LoRA classifier (encoder, classification head) | implemented, trained, evaluated |
-| Hybrid retrieval, reranker, evidence gate, citation verification | implemented and tested |
-| Neo4j graph expansion | implemented, tested against a real Neo4j 5.26; **no measured benefit**, off by default |
-| MCP server | implemented, tested over stdio |
-| Human-in-the-loop review (LangGraph `interrupt`) | implemented, tested, exposed as `GET/PUT /documents/{id}/review`; decisions persist in Postgres; review screen in the web UI |
-| LLM reasoning | implemented; runs end to end on a local Ollama model (qwen2.5:7b, about 5 min for a 12-clause contract on a laptop; its citations are often flagged `CITATION_UNVERIFIED`, which is the verifier working); **never run against the live Anthropic API** |
-| QLoRA, SFT of a generative model, quantization | **not implemented** |
-| Synthetic data generation with an LLM | **not implemented**; the 120 training clauses and all benchmarks are hand-written |
+| `POST /documents` | upload a PDF or DOCX; the analysis starts in the background |
+| `GET /documents/{id}` | progress, the result per clause, and review decisions |
+| `POST /documents/{id}/clauses/{clause}/review` | `CONFIRM`, `DISMISS` or `ESCALATE`, with an optional note |
+| `DELETE /documents/{id}` | removes the document, its decisions and the uploaded file |
+| `GET /scope` | which BGB sections and DSGVO articles are covered |
+
+`python -m app.mcp_server` runs a read-only MCP server over the corpus (search, get a passage, scope) with each passage's source URL.
+
+## Evaluation
+
+```bash
+python eval/benchmark.py       # splitting, TF-IDF vs LoRA, evidence gate on 63 clauses
+python eval/evidence_gate.py   # the gate on its 49 labeled clauses
+python eval/retrieval.py       # 15 queries, 4 retrieval methods
+python eval/reasoning.py       # needs an LLM in .env
+pytest                         # 56 tests; CI also runs ruff, mypy and pip-audit
+```
+
+The corpus is 11 BGB sections from gesetze-im-internet.de and 4 DSGVO articles from EUR-Lex, fetched by [legal_corpus/build_corpus.py](legal_corpus/build_corpus.py); each passage keeps its source URL and retrieval date.
 
 ## Limitations
 
-- The 63-clause benchmark (4 contracts written for it plus the original) is small and authored and labelled by the same person who built the system. There is no independent test set.
-- Live Anthropic inference is untested, so reasoning quality, schema validity and citation accuracy under a real model are unknown.
-- The evidence gate is 0.70 accurate and the adopted fix added two false negatives on clauses covered by several topics.
-- The legal corpus is 15 BGB/DSGVO passages with gaps (no dedicated payment or confidentiality provisions). Graph edges are textual cross-references, not verified legal dependencies.
-- Rate limiting is per process; no Playwright suite; Docker Compose only, no hosted demo.
-- Frontend dev-tooling advisories remain (Tailwind 3, `eslint-config-next`) and need major upgrades. Runtime dependencies audit clean.
+- All benchmarks are small and labeled by the builder; there is no independent test set.
+- The corpus covers 15 passages. Clauses on payment, IP or confidentiality mostly have no matching law in it, so they are flagged as "not enough evidence" rather than assessed.
+- The gate threshold was fitted on 49 clauses; it misses 6 of 32 covered ones there.
+- The reasoning evaluation is 8 clauses and one model; the model said LOW for all 8, and nothing checks whether that is right.
 
-## Repository layout and checks
+## Project history
 
-```
-backend/    FastAPI app, Alembic migrations, tests (graph/, review/, mcp_server.py)
-frontend/   Next.js UI (Vitest tests)
-eval/       evaluation scripts per component        reports/   their outputs
-data/benchmark/  hand-written contracts and labels (contracts/ holds the 4 new ones)
-training/   LoRA scripts, config, adapter           legal_corpus/  passages and indexing
-```
-
-```bash
-pip install -e ".[dev]" && ruff check . && mypy backend/app
-pytest -m "not integration"                      # unit tier, no services
-# integration tier needs the compose stack; from the host, point at the mapped ports:
-DATABASE_URL=postgresql+psycopg://clauseguard:clauseguard@localhost:5436/clauseguard \
-QDRANT_URL=http://localhost:6339 REDIS_URL=redis://localhost:6383/0 \
-CELERY_BROKER_URL=redis://localhost:6383/0 CELERY_RESULT_BACKEND=redis://localhost:6383/1 \
-NEO4J_PASSWORD=clauseguard-dev pytest -m "integration and not external_flaky"
-```
-
-Integration tests skip quickly when Postgres or Qdrant is unreachable (and fail when `CI` is set). CI runs lint, mypy, unit and integration tests, frontend lint/test/build, dependency audits and Docker builds.
+On 2026-12-14 this repo was cut from about 8,400 lines to about 1,550. The earlier version is in the git history before that date. It also had a Next.js UI, Postgres with Alembic, a Qdrant server, Celery and Redis, a LangGraph review flow, a Neo4j cross-reference graph (no measured gain), a PDF report, rate limiting, the Anthropic SDK and Docker Compose.
 
 ## License
 
