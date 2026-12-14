@@ -1,7 +1,7 @@
 {
   "corpus_version": "2026-09-20-v1",
   "built_at": "2026-09-20T14:23:57.396087+00:00",
-  "provenance_note": "All passages fetched programmatically from official sources (gesetze-im-internet.de for BGB, EUR-Lex CELEX:32016R0679 for DSGVO/GDPR) by legal_corpus/ingestion/fetch_bgb.py and fetch_dsgvo.py - not hand-typed, not scraped from unofficial sites. Re-run legal_corpus/ingestion/build_corpus.py to refresh.",
+  "provenance_note": "All passages fetched from the official sources (gesetze-im-internet.de for BGB, EUR-Lex CELEX:32016R0679 for DSGVO) by legal_corpus/build_corpus.py.",
   "passage_count": 15,
   "passages": [
     {
