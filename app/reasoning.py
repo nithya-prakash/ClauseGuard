@@ -152,15 +152,20 @@ def assess(clause_text: str, clause_type: str) -> Assessment:
             "This says nothing about whether the clause is fine.",
         )
     shown = evidence[:PASSAGES_FOR_LLM]
-    raw = ask_llm(build_prompt(clause_text, clause_type, shown))
+    prompt = build_prompt(clause_text, clause_type, shown)
     try:
-        result = LLMAssessment.model_validate_json(raw)
-    except ValidationError as exc:
-        return Assessment(
-            status="ERROR",
-            evidence=evidence,
-            explanation=f"The model's answer did not match the schema ({exc.error_count()} errors).",
-        )
+        result = LLMAssessment.model_validate_json(ask_llm(prompt))
+    except ValidationError as first:  # one retry, telling the model what was wrong
+        why = first.errors()[0]["msg"]
+        retry = f"{prompt}\n\nYour last answer was invalid ({why}). Answer with valid JSON only."
+        try:
+            result = LLMAssessment.model_validate_json(ask_llm(retry))
+        except ValidationError as exc:
+            return Assessment(
+                status="ERROR",
+                evidence=evidence,
+                explanation=f"The model's answer broke the schema twice ({exc.error_count()} errors).",
+            )
     findings = []
     for f in result.findings:
         problem = check_citation(f, shown)

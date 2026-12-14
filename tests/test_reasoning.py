@@ -84,3 +84,12 @@ def test_an_answer_that_breaks_the_schema_becomes_an_error(monkeypatch):
     monkeypatch.setattr(reasoning, "ask_llm", lambda prompt: '{"risk_level": "CATASTROPHIC"}')
     clause = "Die Haftung für Vorsatz und grobe Fahrlässigkeit wird in diesen AGB ausgeschlossen."
     assert assess(clause, "LIABILITY").status == "ERROR"
+
+
+def test_an_invalid_answer_is_retried_once(fake_llm, monkeypatch):
+    answers = iter(['{"risk_level": "low"}'])
+    valid = reasoning.ask_llm
+    monkeypatch.setattr(reasoning, "ask_llm", lambda prompt: next(answers, None) or valid(prompt))
+    clause = "Die Haftung für Vorsatz und grobe Fahrlässigkeit wird in diesen AGB ausgeschlossen."
+    assert assess(clause, "LIABILITY").status == "ASSESSED"
+    assert "was invalid" in fake_llm[-1]
