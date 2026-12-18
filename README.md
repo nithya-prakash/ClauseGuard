@@ -87,6 +87,24 @@ pytest                         # 56 tests; CI also runs ruff, mypy and pip-audit
 
 The corpus is 11 BGB sections from gesetze-im-internet.de and 4 DSGVO articles from EUR-Lex, fetched by [legal_corpus/build_corpus.py](legal_corpus/build_corpus.py); each passage keeps its source URL and retrieval date.
 
+## EU AI Act
+
+An engineering checklist, not a legal assessment. The use cases the AI Act lists as high-risk include AI used by or for a judicial authority to research and apply the law (Annex III point 8(a)); ClauseGuard is built for a first-pass screen of business contracts before a person reads them, not for that. A deployer who used it for something Annex III does list, for example decisions about workers' terms (point 4), would have to assess it again. Article 4 (AI literacy of the people who use it) applies either way and is the deployer's job.
+
+If a deployment were high-risk, this is what the code already gives and what is missing:
+
+| Article | In this repo | Missing |
+|---|---|---|
+| 9 Risk management | The evidence gate keeps the LLM away from clauses the corpus cannot support; failures and weak answers are flagged, never hidden | A written, maintained risk register |
+| 10 Data | Clause labels, gate labels and retrieval queries are in `eval/` with their sizes and who labeled them | Independent labels; everything was labeled by the builder |
+| 12 Record-keeping | Each document's full result (clause type and confidence, retrieved passages with scores, the LLM's answer, every citation check, the reasons for review) and each review decision with its time are stored in SQLite | The gate score and who reviewed; a second decision overwrites the first; no retention policy |
+| 13 Information for deployers | The Results table with confidence intervals, the Limitations, and per-clause reasons for every flag | Instructions for use written for a non-technical deployer |
+| 14 Human oversight | Risky, unverified, low-confidence and failed clauses are flagged for a reviewer, who confirms, dismisses or escalates; the decision is stored next to the AI's assessment and never changes it | Reviewer training; a check on whether reviewers just confirm |
+| 15 Accuracy, robustness, cybersecurity | Citations are checked against the statute word for word; the clause is fenced off in the prompt; broken files and zip bombs are rejected | Login and access control; prompt injection is mitigated, not measured |
+| 50 Transparency | The page says it is AI-assisted and not legal advice, and every model answer carries an "AI FINDING" label | No machine-readable marking of generated text |
+
+Contracts often contain personal data. With Groq configured, each clause that passes the gate is sent to Groq; the default local Ollama keeps everything on the machine.
+
 ## Limitations
 
 - All benchmarks are small and labeled by the builder; there is no independent test set.
