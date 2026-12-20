@@ -75,7 +75,7 @@ The first analysis downloads two models of about 470 MB each (LoRA adds 540 MB).
 
 `python -m app.mcp_server` runs a read-only MCP server over the corpus (search, get a passage, scope) with each passage's source URL.
 
-`python -m app.demo` (after `pip install -e ".[demo]"`) starts a Gradio page at http://localhost:7860 for one clause at a time: its type, the five passages behind it with their rerank scores, and the evidence gate's decision. It stops before the LLM step, so it needs no API key.
+`python -m app.demo` (after `pip install -e ".[demo]"`) starts a Gradio page at http://localhost:7860 for one clause at a time: its type, the five passages behind it with their rerank scores, and the evidence gate's decision. It stops before the LLM step, so it needs no API key. `./space/deploy.sh <hf-user>/ClauseGuard` publishes the same page as a Hugging Face Space, uploading only what the demo uses.
 
 ## Evaluation
 
