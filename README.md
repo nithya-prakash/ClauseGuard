@@ -75,6 +75,8 @@ The first analysis downloads two models of about 470 MB each (LoRA adds 540 MB).
 
 `python -m app.mcp_server` runs a read-only MCP server over the corpus (search, get a passage, scope) with each passage's source URL.
 
+`python -m app.demo` (after `pip install -e ".[demo]"`) starts a Gradio page at http://localhost:7860 for one clause at a time: its type, the five passages behind it with their rerank scores, and the evidence gate's decision. It stops before the LLM step, so it needs no API key.
+
 ## Evaluation
 
 ```bash
@@ -82,7 +84,7 @@ python eval/benchmark.py       # splitting, TF-IDF vs LoRA, evidence gate on 63 
 python eval/evidence_gate.py   # the gate on its 49 labeled clauses
 python eval/retrieval.py       # 15 queries, 4 retrieval methods
 python eval/reasoning.py       # needs an LLM in .env
-pytest                         # 56 tests; CI also runs ruff, mypy and pip-audit
+pytest                         # 58 tests; CI also runs ruff, mypy and pip-audit
 ```
 
 The corpus is 11 BGB sections from gesetze-im-internet.de and 4 DSGVO articles from EUR-Lex, fetched by [legal_corpus/build_corpus.py](legal_corpus/build_corpus.py); each passage keeps its source URL and retrieval date.

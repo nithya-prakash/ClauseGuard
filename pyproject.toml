@@ -26,6 +26,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8.3", "ruff>=0.7", "mypy>=1.13"]
+# Only for the Gradio demo (python -m app.demo).
+demo = ["gradio>=6,<7"]
 
 [build-system]
 requires = ["hatchling"]
